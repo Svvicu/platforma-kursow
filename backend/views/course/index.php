@@ -1,0 +1,54 @@
+<?php
+
+use common\models\Course;
+use yii\helpers\Html;
+use yii\helpers\Url;
+use yii\grid\ActionColumn;
+use yii\grid\GridView;
+
+/** @var yii\web\View $this */
+/** @var backend\models\CourseSearch $searchModel */
+/** @var yii\data\ActiveDataProvider $dataProvider */
+
+$this->title = 'Courses';
+$this->params['breadcrumbs'][] = $this->title;
+?>
+<div class="course-index">
+
+    <h1><?= Html::encode($this->title) ?></h1>
+
+    
+
+    <p>
+        <?= Html::a('Create Course', ['create'], ['class' => 'btn btn-success']) ?>
+    </p>
+
+    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+
+    <?= GridView::widget([
+    'dataProvider' => $dataProvider,
+    'filterModel' => $searchModel,
+    'columns' => [
+        ['class' => 'yii\grid\SerialColumn'],
+
+        'id',
+        'title',
+        // NOWA KOLUMNA: Wyświetla nazwę pliku okładki (z ikonką)
+        [
+            'attribute' => 'image',
+            'label' => 'Plik graficzny',
+            'value' => function ($model) {
+                return $model->image ? '🖼️ ' . $model->image : '❌ Brak pliku';
+            },
+        ],
+        'description:ntext',
+        // 'created_at',
+        // 'updated_at',
+        [
+            'class' => 'yii\grid\ActionColumn',
+        ],
+    ],
+]); ?>
+
+
+</div>

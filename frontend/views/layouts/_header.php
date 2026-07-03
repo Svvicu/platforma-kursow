@@ -18,10 +18,6 @@ $items = [
         'url' => ['/site/about'],
     ],
     [
-        'label' => 'Contact',
-        'url' => ['/site/contact'],
-    ],
-    [
         'label' => 'Signup',
         'url' => ['/site/signup'],
         'visible' => Yii::$app->user->isGuest,

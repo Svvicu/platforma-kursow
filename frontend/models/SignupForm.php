@@ -61,11 +61,16 @@ class SignupForm extends Model
 
         $user->setPassword($this->password);
         $user->generateAuthKey();
-        $user->generateEmailVerificationToken();
+        
+        // 1. Ustawiamy status użytkownika bezpośrednio na aktywny
+        $user->status = User::STATUS_ACTIVE; 
+        
+        // Opcjonalnie: Możesz usunąć poniższą linię, skoro token nie będzie potrzebny.
+        // $user->generateEmailVerificationToken();
 
-        return $user->save() && $this->sendEmail($mailer, $user, $supportEmail, $appName);
+        // 2. Zapisujemy użytkownika i od razu zwracamy wynik (bez wysyłania maila)
+        return $user->save();
     }
-
     /**
      * Sends confirmation email to user.
      *

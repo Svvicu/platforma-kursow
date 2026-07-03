@@ -1,209 +1,125 @@
 <?php
 
-declare(strict_types=1);
+use yii\helpers\Html;
+use yii\helpers\Url;
 
 /** @var yii\web\View $this */
+/** @var common\models\Course[] $courses */ // Zakładam, że przekazujesz kursy do widoku
 
-use yii\helpers\Html;
-
-$this->title = 'My Yii Application';
-$this->params['meta_description'] = 'A high-performance PHP framework best for developing web applications. Fast, secure, and professional.';
-$this->params['meta_keywords'] = 'yii, yii2, php, framework, web application, high-performance';
+$this->title = 'Platforma Edukacyjna';
 ?>
-<div class="site-index">
 
-    <!-- Hero banner with Yii gradient -->
-    <div class="hero-banner text-white rounded-4 p-5 mb-4 position-relative overflow-hidden">
-        <?= Html::img(Yii::getAlias('@web/images/yii3_full_white_for_dark.svg'), [
-            'alt' => '',
-            'class' => 'd-none d-lg-block position-absolute hero-logo',
-        ]) ?>
-        <div class="position-relative">
-            <h1 class="display-5 fw-bold mb-3">Build with Yii Framework</h1>
-            <p class="lead opacity-75 mb-4 hero-lead">
-                A high-performance PHP framework best for developing web applications.
-                Fast, secure, and professional.
-            </p>
-            <div class="d-flex gap-2 flex-wrap">
-                <?= Html::a(
-                    'Get Started',
-                    'https://www.yiiframework.com/doc/guide/2.0/en/start-installation',
-                    [
-                        'class' => 'btn btn-light btn-lg fw-semibold px-4',
-                        'rel' => 'noopener',
-                        'target' => '_blank',
-                    ],
-                ) ?>
-                <?= Html::a(
-                    'API Reference',
-                    'https://www.yiiframework.com/doc/api/2.0',
-                    [
-                        'class' => 'btn btn-outline-light btn-lg px-4',
-                        'rel' => 'noopener',
-                        'target' => '_blank',
-                    ],
-                ) ?>
-            </div>
+<style>
+    /* Hero Section - Zawsze ciemny i elegancki, niezależnie od trybu */
+    .hero-section {
+        background-color: #242423;
+        color: #e8eddf;
+        padding: 60px 20px;
+        border-radius: 12px;
+        border-bottom: 5px solid #f5cb5c;
+    }
+    .hero-section h1 {
+        color: #ffffff !important;
+        font-weight: 800;
+    }
+    .hero-section .lead {
+        color: #cfdbd5 !important;
+    }
+
+    /* Nagłówki sekcji adaptacyjne */
+    .section-title {
+        color: var(--bs-heading-color);
+        font-weight: 700;
+    }
+
+    /* Karty kursów dostosowane do trybów */
+    .course-card {
+        background-color: var(--bs-card-bg);
+        border: 1px solid #cfdbd5;
+        border-radius: 10px;
+        overflow: hidden;
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    .course-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15) !important;
+        border-color: #f5cb5c;
+    }
+    .course-card .card-title {
+        color: var(--bs-heading-color);
+    }
+    .course-card .card-text {
+        color: var(--bs-body-color);
+    }
+
+    /* Przyciski */
+    .btn-gold {
+        background-color: #f5cb5c;
+        color: #242423;
+        font-weight: bold;
+        border: none;
+        transition: background-color 0.2s;
+    }
+    .btn-gold:hover {
+        background-color: #e1b746;
+        color: #242423;
+    }
+
+    /* Tryb Ciemny - Specyficzne poprawki */
+    [data-bs-theme="dark"] .course-card {
+        border-color: #333533;
+    }
+</style>
+
+<div class="site-index font-end-home py-4">
+
+    <div class="hero-section text-center mb-5 shadow-sm">
+        <h1 class="display-4 mb-3">Witaj na platformie edukacyjnej!</h1>
+        <p class="lead fs-4 mx-auto" style="max-width: 600px;">
+            Inwestuj w swoją wiedzę. Wybierz kurs dopasowany do Twoich potrzeb i rozwijaj umiejętności z ekspertami.
+        </p>
+        <div class="mt-4">
+            <a href="#kursy" class="btn btn-gold btn-lg px-4 shadow-sm">🚀 Przeglądaj kursy</a>
         </div>
     </div>
 
-    <!-- Extensions grid -->
-    <div class="row g-3">
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 border-0 shadow-sm rounded-3 extension-card">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-3">
-                        <span class="extension-icon">&#128270;</span>
-                        <h3 class="h6 fw-bold mb-0 ms-2">yii2-debug</h3>
-                    </div>
-                    <p class="text-body-secondary small mb-0">
-                        Debug toolbar and debugger for Yii2. Inspect logs, database queries,
-                        request data, and application performance in real time.
-                    </p>
-                </div>
-                <div class="card-footer bg-transparent border-0 pt-0">
-                    <?= Html::a(
-                        'Learn more &raquo;',
-                        'https://www.yiiframework.com/extension/yiisoft/yii2-debug',
-                        [
-                            'class' => 'btn btn-sm btn-outline-secondary',
-                            'rel' => 'noopener',
-                            'target' => '_blank',
-                        ],
-                    ) ?>
-                </div>
-            </div>
-        </div>
+    <div id="kursy" class="container text-start">
+        <h2 class="text-center mb-4 section-title">Nasze Dostępne Kursy</h2>
+        
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <?php if (!empty($courses)): ?>
+                <?php foreach ($courses as $course): ?>
+                    <div class="col">
+                        <div class="card h-100 course-card shadow-sm">
+                            <?php if ($course->image): ?>
+                                <img src="<?= Yii::$app->request->baseUrl ?>/uploads/<?= $course->image ?>" class="card-img-top" alt="<?= Html::encode($course->title) ?>" style="height: 200px; object-fit: cover;">
+                            <?php else: ?>
+                                <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px; background-color: #333533 !important;">
+                                    <span class="fs-1">🎓</span>
+                                </div>
+                            <?php endif; ?>
 
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 border-0 shadow-sm rounded-3 extension-card">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-3">
-                        <span class="extension-icon">&#9881;</span>
-                        <h3 class="h6 fw-bold mb-0 ms-2">yii2-gii</h3>
+                            <div class="card-body d-flex flex-column justify-content-between">
+                                <div>
+                                    <h5 class="card-title fw-bold"><?= Html::encode($course->title) ?></h5>
+                                    <p class="card-text text-muted small mb-3">
+                                        <?= Html::encode(\yii\helpers\StringHelper::truncate($course->description, 120, '...')) ?>
+                                    </p>
+                                </div>
+                                <div class="d-grid mt-3">
+                                    <a href="<?= Url::to(['course/view', 'id' => $course->id]) ?>" class="btn btn-outline-dark btn-sm fw-bold border-2" style="border-color: var(--bs-heading-color); color: var(--bs-heading-color);">
+                                        Zobacz kurs &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <p class="text-body-secondary small mb-0">
-                        Automatic code generator for models, controllers, CRUD, forms, and modules.
-                        Boost your productivity with scaffolding.
-                    </p>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <div class="col-12 text-center py-5 text-muted">
+                    <p class="fs-5">Aktualnie przygotowujemy nowe kursy. Wróć do nas niebawem!</p>
                 </div>
-                <div class="card-footer bg-transparent border-0 pt-0">
-                    <?= Html::a(
-                        'Learn more &raquo;',
-                        'https://www.yiiframework.com/extension/yiisoft/yii2-gii',
-                        [
-                            'class' => 'btn btn-sm btn-outline-secondary',
-                            'rel' => 'noopener',
-                            'target' => '_blank',
-                        ],
-                    ) ?>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 border-0 shadow-sm rounded-3 extension-card">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-3">
-                        <span class="extension-icon">&#128203;</span>
-                        <h3 class="h6 fw-bold mb-0 ms-2">yii2-queue</h3>
-                    </div>
-                    <p class="text-body-secondary small mb-0">
-                        Asynchronous job queue with support for DB, Redis, AMQP, Beanstalk,
-                        and SQS drivers. Run background tasks with ease.
-                    </p>
-                </div>
-                <div class="card-footer bg-transparent border-0 pt-0">
-                    <?= Html::a(
-                        'Learn more &raquo;',
-                        'https://www.yiiframework.com/extension/yiisoft/yii2-queue',
-                        [
-                            'class' => 'btn btn-sm btn-outline-secondary',
-                            'rel' => 'noopener',
-                            'target' => '_blank',
-                        ]
-                    ) ?>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 border-0 shadow-sm rounded-3 extension-card">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-3">
-                        <span class="extension-icon">&#9889;</span>
-                        <h3 class="h6 fw-bold mb-0 ms-2">yii2-redis</h3>
-                    </div>
-                    <p class="text-body-secondary small mb-0">
-                        Redis integration providing cache, session, and ActiveRecord support.
-                        Leverage in-memory storage for blazing-fast data access.
-                    </p>
-                </div>
-                <div class="card-footer bg-transparent border-0 pt-0">
-                    <?= Html::a(
-                        'Learn more &raquo;',
-                        'https://www.yiiframework.com/extension/yiisoft/yii2-redis',
-                        [
-                            'class' => 'btn btn-sm btn-outline-secondary',
-                            'rel' => 'noopener',
-                            'target' => '_blank',
-                        ]
-                    ) ?>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 border-0 shadow-sm rounded-3 extension-card">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-3">
-                        <span class="extension-icon">&#128269;</span>
-                        <h3 class="h6 fw-bold mb-0 ms-2">yii2-elasticsearch</h3>
-                    </div>
-                    <p class="text-body-secondary small mb-0">
-                        Elasticsearch integration with ActiveRecord and query builder.
-                        Add powerful full-text search capabilities to your application.
-                    </p>
-                </div>
-                <div class="card-footer bg-transparent border-0 pt-0">
-                    <?= Html::a(
-                        'Learn more &raquo;',
-                        'https://www.yiiframework.com/extension/yiisoft/yii2-elasticsearch',
-                        [
-                            'class' => 'btn btn-sm btn-outline-secondary',
-                            'rel' => 'noopener',
-                            'target' => '_blank',
-                        ]
-                    ) ?>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 border-0 shadow-sm rounded-3 extension-card">
-                <div class="card-body">
-                    <div class="d-flex align-items-center mb-3">
-                        <span class="extension-icon">&#9993;</span>
-                        <h3 class="h6 fw-bold mb-0 ms-2">yii2-symfonymailer</h3>
-                    </div>
-                    <p class="text-body-secondary small mb-0">
-                        Email sending integration powered by Symfony Mailer.
-                        Compose and deliver rich HTML emails with attachments and templates.
-                    </p>
-                </div>
-                <div class="card-footer bg-transparent border-0 pt-0">
-                    <?= Html::a(
-                        'Learn more &raquo;',
-                        'https://github.com/yiisoft/yii2-symfonymailer',
-                        [
-                            'class' => 'btn btn-sm btn-outline-secondary',
-                            'rel' => 'noopener',
-                            'target' => '_blank',
-                        ]
-                    ) ?>
-                </div>
-            </div>
+            <?php endif; ?>
         </div>
     </div>
-
 </div>
