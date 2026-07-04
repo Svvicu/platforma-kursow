@@ -1,0 +1,11 @@
+# Wymuszenie limitow 2GB
+php_value upload_max_filesize 2000M
+php_value post_max_size 2000M
+php_value memory_limit 512M
+php_value max_execution_time 1800
+
+# Reguly Yii2
+RewriteEngine on
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . index.php

@@ -70,40 +70,63 @@ class LessonController extends Controller
      */
     public function actionCreate()
     {
-        $model = new Lesson();
-        $model->created_at = time();
-        $model->updated_at = time();
+        set_time_limit(1800); // Zdjęcie limitu czasu dla dużych plików
+        $model = new \common\models\Lesson();
 
-        if ($this->request->isPost) {
-            if ($model->load($this->request->post())) {
+        if (Yii::$app->request->isPost) {
+            $chunkIndex = Yii::$app->request->post('chunkIndex');
+            $totalChunks = Yii::$app->request->post('totalChunks');
+            $fileGuid = Yii::$app->request->post('fileGuid');
+            $originalName = Yii::$app->request->post('fileName');
+            
+            if ($chunkIndex !== null) {
+                Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
                 
-                $model->videoFile = UploadedFile::getInstance($model, 'videoFile');
-                
-                if ($model->validate()) {
-                    if ($model->videoFile) {
-                        $fileName = time() . '_' . $model->videoFile->baseName . '.' . $model->videoFile->extension;
-                        $path = Yii::getAlias('@frontend/web/videos/') . $fileName;
-                        
-                        if ($model->videoFile->saveAs($path)) {
-                            $model->video = $fileName;
+                $ext = pathinfo($originalName, PATHINFO_EXTENSION);
+                $tempDir = Yii::getAlias('@frontend/web/videos/temp/') . $fileGuid . '/';
+                if (!is_dir($tempDir)) {
+                    mkdir($tempDir, 0777, true);
+                }
+
+                $chunkFile = $_FILES['videoChunk']['tmp_name'];
+                move_uploaded_file($chunkFile, $tempDir . $chunkIndex);
+
+                // Jeśli to NIE JEST ostatni kawałek, informujemy JS, że ma wysyłać dalej
+                if ($chunkIndex < $totalChunks - 1) {
+                    return ['success' => true, 'status' => 'chunk_saved'];
+                }
+
+                // Ostatni kawałek - scalanie pliku
+                if ($chunkIndex == $totalChunks - 1) {
+                    $finalFileName = time() . '_' . uniqid() . '.' . $ext;
+                    $finalPath = Yii::getAlias('@frontend/web/videos/') . $finalFileName;
+                    
+                    $outputFile = fopen($finalPath, 'wb');
+                    for ($i = 0; $i < $totalChunks; $i++) {
+                        $chunkPath = $tempDir . $i;
+                        if (file_exists($chunkPath)) {
+                            $chunkContent = file_get_contents($chunkPath);
+                            fwrite($outputFile, $chunkContent);
+                            unlink($chunkPath);
                         }
                     }
-                    
-                    if ($model->save(false)) {
-                        // Jeśli formularz przyszedł przez AJAX (pasek postępu), zwracamy JSON sukcesu
-                        if ($this->request->isAjax) {
-                            Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
-                            return [
-                                'success' => true, 
-                                'redirect' => Url::to(['view', 'id' => $model->id])
-                            ];
-                        }
-                        return $this->redirect(['view', 'id' => $model->id]);
+                    fclose($outputFile);
+                    @rmdir($tempDir);
+
+                    // Załaduj dane formularza i zapisz model
+                    $model->load(Yii::$app->request->post());
+                    $model->video = $finalFileName;
+                    if ($model->save()) {
+                        return [
+                            'success' => true,
+                            'redirectUrl' => \yii\helpers\Url::to(['view', 'id' => $model->id])
+                        ];
+                    } else {
+                        $errors = implode(', ', \yii\helpers\ArrayHelper::getColumn($model->getErrors(), 0));
+                        return ['success' => false, 'error' => 'Błąd walidacji bazy: ' . $errors];
                     }
                 }
             }
-        } else {
-            $model->loadDefaultValues();
         }
 
         return $this->render('create', [
@@ -111,46 +134,66 @@ class LessonController extends Controller
         ]);
     }
 
-    /**
-     * Updates an existing Lesson model.
-     * If update is successful, the browser will be redirected to the 'view' page.
-     * @param int $id ID
-     * @return string|\yii\web\Response
-     * @throws NotFoundHttpException if the model cannot be found
-     */
     public function actionUpdate($id)
     {
+        set_time_limit(1800);
         $model = $this->findModel($id);
-        $model->updated_at = time();
-        
-        $oldVideo = $model->video; // Zapamiętujemy stare wideo
+        $oldVideo = $model->video;
 
-        if ($this->request->isPost && $model->load($this->request->post())) {
+        if (Yii::$app->request->isPost) {
+            $chunkIndex = Yii::$app->request->post('chunkIndex');
+            $totalChunks = Yii::$app->request->post('totalChunks');
+            $fileGuid = Yii::$app->request->post('fileGuid');
+            $originalName = Yii::$app->request->post('fileName');
             
-            $model->videoFile = UploadedFile::getInstance($model, 'videoFile');
-            
-            if ($model->validate()) {
-                if ($model->videoFile) {
-                    $fileName = time() . '_' . $model->videoFile->baseName . '.' . $model->videoFile->extension;
-                    $path = Yii::getAlias('@frontend/web/videos/') . $fileName;
-                    
-                    if ($model->videoFile->saveAs($path)) {
-                        $model->video = $fileName;
-                    }
-                } else {
-                    $model->video = $oldVideo; // Jeśli nie dodano nowego, zostaw stare
+            if ($chunkIndex !== null) {
+                Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+                
+                $ext = pathinfo($originalName, PATHINFO_EXTENSION);
+                $tempDir = Yii::getAlias('@frontend/web/videos/temp/') . $fileGuid . '/';
+                if (!is_dir($tempDir)) {
+                    mkdir($tempDir, 0777, true);
                 }
 
-                if ($model->save(false)) {
-                    // Jeśli formularz przyszedł przez AJAX (pasek postępu), zwracamy JSON sukcesu
-                    if ($this->request->isAjax) {
-                        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
-                        return [
-                            'success' => true, 
-                            'redirect' => Url::to(['view', 'id' => $model->id])
-                        ];
+                $chunkFile = $_FILES['videoChunk']['tmp_name'];
+                move_uploaded_file($chunkFile, $tempDir . $chunkIndex);
+
+                if ($chunkIndex < $totalChunks - 1) {
+                    return ['success' => true, 'status' => 'chunk_saved'];
+                }
+
+                if ($chunkIndex == $totalChunks - 1) {
+                    $finalFileName = time() . '_' . uniqid() . '.' . $ext;
+                    $finalPath = Yii::getAlias('@frontend/web/videos/') . $finalFileName;
+                    
+                    $outputFile = fopen($finalPath, 'wb');
+                    for ($i = 0; $i < $totalChunks; $i++) {
+                        $chunkPath = $tempDir . $i;
+                        if (file_exists($chunkPath)) {
+                            $chunkContent = file_get_contents($chunkPath);
+                            fwrite($outputFile, $chunkContent);
+                            unlink($chunkPath);
+                        }
                     }
-                    return $this->redirect(['view', 'id' => $model->id]);
+                    fclose($outputFile);
+                    @rmdir($tempDir);
+
+                    $model->load(Yii::$app->request->post());
+                    $model->video = $finalFileName;
+                    // Opcjonalnie: usuń stary plik wideo z dysku, jeśli istniał
+                    if ($oldVideo && file_exists(Yii::getAlias('@frontend/web/videos/') . $oldVideo)) {
+                        @unlink(Yii::getAlias('@frontend/web/videos/') . $oldVideo);
+                    }
+
+                    if ($model->save()) {
+                        return [
+                            'success' => true,
+                            'redirectUrl' => \yii\helpers\Url::to(['view', 'id' => $model->id])
+                        ];
+                    } else {
+                        $errors = implode(', ', \yii\helpers\ArrayHelper::getColumn($model->getErrors(), 0));
+                        return ['success' => false, 'error' => 'Błąd edycji w bazie: ' . $errors];
+                    }
                 }
             }
         }
